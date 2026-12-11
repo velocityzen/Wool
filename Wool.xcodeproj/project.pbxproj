@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		0B8255699F900820D1699F45 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = BBA288E245AAC2EE27C735CB /* Sparkle */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		663B9D3D2DB7DE0B00AC11DA /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -65,6 +69,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0B8255699F900820D1699F45 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -125,6 +130,7 @@
 			);
 			name = Wool;
 			packageProductDependencies = (
+				BBA288E245AAC2EE27C735CB /* Sparkle */,
 			);
 			productName = Wool;
 			productReference = 663B9D2E2DB7DE0A00AC11DA /* Wool.app */;
@@ -208,6 +214,9 @@
 			);
 			mainGroup = 663B9D252DB7DE0A00AC11DA;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				3FBA8D81BE3D55A1066E7C2D /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 663B9D2F2DB7DE0A00AC11DA /* Products */;
 			projectDirPath = "";
@@ -575,6 +584,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		3FBA8D81BE3D55A1066E7C2D /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.10.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		BBA288E245AAC2EE27C735CB /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3FBA8D81BE3D55A1066E7C2D /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 663B9D262DB7DE0A00AC11DA /* Project object */;
 }

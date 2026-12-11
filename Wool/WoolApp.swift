@@ -10,6 +10,7 @@ import SwiftUI
 struct WoolApp: App {
     @NSApplicationDelegateAdaptor(WoolAppDelegate.self) var appDelegate
     @State private var wool: Wool = .init()
+    @State private var updater = Updater()
 
     init() {
         appDelegate.wool = wool
@@ -50,6 +51,11 @@ struct WoolApp: App {
 
                 Divider()
             }
+
+            Button("Check for Updates…", action: updater.checkForUpdates)
+                .disabled(!updater.canCheckForUpdates)
+
+            Divider()
 
             Button("Quit") {
                 quit()
