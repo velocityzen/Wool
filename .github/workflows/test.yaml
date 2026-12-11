@@ -1,18 +1,24 @@
 name: Test
 on:
-  pull_request_target:
+  pull_request:
     branches:
       - main
+
+permissions: {}
 
 jobs:
   Tests:
     runs-on: macos-15
+    permissions:
+      contents: read
     steps:
       - name: Set up Xcode
         run: sudo xcode-select -s /Applications/Xcode_16.3.0.app/Contents/Developer
 
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Clean project
         run: xcodebuild clean
