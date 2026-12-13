@@ -1,12 +1,12 @@
 import AppKit
 import SwiftUI
 
-let ANSI_S: CGKeyCode = 0x01
+let ansiKeyCodeS: CGKeyCode = 0x01
 
 // CGEventType has no case for system-defined events; raw value 14 = NX_SYSDEFINED.
 // Used by media keys (play/pause, next, prev, volume, brightness, etc.).
-let SYSTEM_DEFINED_EVENT_TYPE: UInt32 = 14
-let SYSTEM_DEFINED_SUBTYPE_AUX_KEY: Int16 = 8
+let systemDefinedEventType: UInt32 = 14
+let systemDefinedSubtypeAuxKey: Int16 = 8
 
 @MainActor
 class WoolAppDelegate: NSObject, NSApplicationDelegate {
@@ -42,9 +42,7 @@ class WoolAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication)
-        -> Bool
-    {
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         return false
     }
 
@@ -179,7 +177,7 @@ class WoolAppDelegate: NSObject, NSApplicationDelegate {
     private func setupEventTap() -> Bool {
         let eventMask =
             (1 << CGEventType.keyDown.rawValue)
-            | (1 << SYSTEM_DEFINED_EVENT_TYPE)
+            | (1 << systemDefinedEventType)
 
         let refcon = Unmanaged.passRetained(self)
 
@@ -262,10 +260,8 @@ private func eventTapCallback(
     event: CGEvent,
     userInfo: UnsafeMutableRawPointer?
 ) -> Unmanaged<CGEvent>? {
-    if type.rawValue == SYSTEM_DEFINED_EVENT_TYPE {
-        if let nsEvent = NSEvent(cgEvent: event),
-            nsEvent.subtype.rawValue == SYSTEM_DEFINED_SUBTYPE_AUX_KEY
-        {
+    if type.rawValue == systemDefinedEventType {
+        if NSEvent(cgEvent: event)?.subtype.rawValue == systemDefinedSubtypeAuxKey {
             return nil
         }
         return Unmanaged.passUnretained(event)
@@ -279,7 +275,7 @@ private func eventTapCallback(
     let isCommand = event.flags.contains(.maskCommand)
     let isShift = event.flags.contains(.maskShift)
 
-    if keyCode == ANSI_S && isCommand && isShift {
+    if keyCode == ansiKeyCodeS && isCommand && isShift {
         if let userInfo {
             let delegate = Unmanaged<WoolAppDelegate>.fromOpaque(userInfo)
                 .takeUnretainedValue()
