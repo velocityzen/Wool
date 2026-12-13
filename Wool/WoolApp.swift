@@ -17,7 +17,7 @@ struct WoolApp: App {
     }
 
     var body: some Scene {
-        MenuBarExtra("Wool", systemImage: getMenuBarIcon()) {
+        MenuBarExtra {
             Button(action: toggleScreenAndKeyboardLock) {
                 Label(
                     "\(getLockLabel(wool.isScreenLockEnabled)) Screen & Keyboard",
@@ -61,15 +61,18 @@ struct WoolApp: App {
                 quit()
             }
             .keyboardShortcut("Q")
+        } label: {
+            menuBarIcon
+                .accessibilityLabel("Wool")
         }
     }
 
-    func getMenuBarIcon() -> String {
+    var menuBarIcon: Image {
         if wool.isScreenLockEnabled || wool.isKeyboardLockEnabled {
-            return "bubbles.and.sparkles.fill"
+            return Image(.menuBarIconFill)
         }
 
-        return "bubbles.and.sparkles"
+        return Image(.menuBarIcon)
     }
 
     func getLockLabel(_ isLocked: Bool) -> String {
