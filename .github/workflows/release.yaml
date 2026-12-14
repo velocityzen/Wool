@@ -77,14 +77,6 @@ jobs:
           xcodebuild -version
           swift --version
 
-      - name: Set the version, from the tag
-        if: github.event_name == 'push'
-        env:
-          VERSION: ${{ github.ref_name }}
-        run: |
-          agvtool new-version "$VERSION"
-          agvtool new-marketing-version "$VERSION"
-
       # Whether each secret is set, never its value: one missing is named
       # before anything's built.
       - name: The signing secrets
@@ -111,8 +103,19 @@ jobs:
       # Signed with the Developer ID as it's built, in place of the
       # project's Apple Development: Wool's entitlements need no
       # provisioning profile.
+      #
+      # A tag is the app's version, both the one that users see and the
+      # build number, which Sparkle compares. They are build settings,
+      # because the target makes its Info.plist from MARKETING_VERSION and
+      # CURRENT_PROJECT_VERSION. Run by hand, the project's versions stay.
       - name: Archive
+        env:
+          VERSION: ${{ github.event_name == 'push' && github.ref_name || '' }}
         run: |
+          versions=()
+          if [ -n "$VERSION" ]; then
+            versions=(MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$VERSION")
+          fi
           xcodebuild archive \
             -project "$XCODE_PROJECT" \
             -scheme "$XCODE_SCHEME" \
@@ -121,7 +124,8 @@ jobs:
             -archivePath "$BUILD_DIR/Wool.xcarchive" \
             CODE_SIGN_STYLE=Manual \
             CODE_SIGN_IDENTITY="Developer ID Application" \
-            OTHER_CODE_SIGN_FLAGS="--timestamp"
+            OTHER_CODE_SIGN_FLAGS="--timestamp" \
+            "${versions[@]}"
 
       - name: Export
         run: |
