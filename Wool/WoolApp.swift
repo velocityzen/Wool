@@ -10,13 +10,14 @@ import SwiftUI
 struct WoolApp: App {
     @NSApplicationDelegateAdaptor(WoolAppDelegate.self) var appDelegate
     @State private var wool: Wool = .init()
+    @State private var updater = Updater()
 
     init() {
         appDelegate.wool = wool
     }
 
     var body: some Scene {
-        MenuBarExtra("Wool", systemImage: getMenuBarIcon()) {
+        MenuBarExtra {
             Button(action: toggleScreenAndKeyboardLock) {
                 Label(
                     "\(getLockLabel(wool.isScreenLockEnabled)) Screen & Keyboard",
@@ -51,19 +52,27 @@ struct WoolApp: App {
                 Divider()
             }
 
+            Button("Check for Updates…", action: updater.checkForUpdates)
+                .disabled(!updater.canCheckForUpdates)
+
+            Divider()
+
             Button("Quit") {
                 quit()
             }
             .keyboardShortcut("Q")
+        } label: {
+            menuBarIcon
+                .accessibilityLabel("Wool")
         }
     }
 
-    func getMenuBarIcon() -> String {
+    var menuBarIcon: Image {
         if wool.isScreenLockEnabled || wool.isKeyboardLockEnabled {
-            return "bubbles.and.sparkles.fill"
+            return Image(.menuBarIconFill)
         }
 
-        return "bubbles.and.sparkles"
+        return Image(.menuBarIcon)
     }
 
     func getLockLabel(_ isLocked: Bool) -> String {
@@ -80,7 +89,7 @@ struct WoolApp: App {
 
     func openAccessibilitySettings() {
         openSystemSettings(.privacyAccessibility)
-        appDelegate.trySetupEventTapUntilSuccess()
+        appDelegate.waitForAccessibilityPermission()
     }
 
     func quit() {

@@ -3,13 +3,12 @@
     "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>SUFeedURL</key>
+	<string>https://velocityzen.github.io/Wool/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>DLJ/vG0pzkkv+2lnBPupkFXw1igyIKd4zoC3oi0Jg30=</string>
 	<key>LSUIElement</key>
 	<true />
-	<key>LSBackgroundOnly</key>
-	<true />
-	<key>NSAppleEventsUsageDescription</key>
-	<string
-        >This app needs access to keyboard events to lock the keyboard while cleaning the screen</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

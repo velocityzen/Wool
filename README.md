@@ -1,0 +1,50 @@
+<p align="center">
+  <img src="docs/images/icon.png" width="128" height="128" alt="Wool">
+</p>
+
+# Wool
+
+Wool is a macOS menu bar app that locks your screen and keyboard while you clean them. While the keyboard is locked, a key press does nothing, so you can wipe the keys without typing.
+
+## Download
+
+Download the [latest DMG from the GitHub releases page](https://github.com/velocityzen/Wool/releases/latest/download/Wool.dmg). Wool runs on macOS 26 or later. It looks for updates on its own. To look for an update now, choose Check for Updates… in its menu.
+
+## Permission
+
+Wool must have permission to block the keyboard. Until it has permission, the lock items in its menu are dimmed. The menu shows the item "Open Security & Privacy > Accessibility > Keyboard" in their place. Choose it to open Privacy & Security > Accessibility in System Settings, then turn on Wool there. Wool looks for the permission every 2 seconds, so you do not restart it.
+
+## Cleaning the Screen and Keyboard
+
+Wool locks in two ways, and you choose one in its menu.
+
+Lock Screen & Keyboard covers the main screen with a dark window, the menu bar included, and blocks the keyboard. The window shows the name of the screen and how to unlock. While the menu is open, Command-S chooses this item.
+
+Lock Keyboard blocks only the keyboard, and the screen stays visible. While the menu is open, Command-K chooses this item.
+
+A lock blocks every key press and the media keys, such as play, volume, and brightness. The mouse and the trackpad still work. While Wool is locked, its menu bar icon is filled.
+
+To unlock, press Command-Shift-S. This shortcut ends both kinds of lock. If only the keyboard is locked, you can also choose Unlock Keyboard in the menu.
+
+## Deep Links
+
+A deep link is a URL that tells Wool what to do. To use a deep link, open it with the `open` command in Terminal:
+
+```bash
+open wool://toggle-lock/on
+```
+
+| Deep link | What Wool does |
+|-----------|----------------|
+| `wool://toggle-lock` | If the screen is locked, unlocks the screen and keyboard. Otherwise, locks them |
+| `wool://toggle-lock/on` | Locks the screen and keyboard |
+| `wool://toggle-lock/off` | Unlocks the screen and keyboard |
+| `wool://toggle-keyboard-lock` | If the keyboard is locked, unlocks it. Otherwise, locks it |
+| `wool://toggle-keyboard-lock/on` | Locks the keyboard |
+| `wool://toggle-keyboard-lock/off` | Unlocks the keyboard |
+
+In place of `on` and `off`, you can use `true` and `false`, `yes` and `no`, or `1` and `0`. If Wool is not open, a deep link opens it first. A deep link does nothing until Wool has permission.
+
+## Building
+
+To build Wool, you need Xcode 26 or later. Open `Wool.xcodeproj` in Xcode. Then build the `Wool` scheme.

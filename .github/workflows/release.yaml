@@ -1,15 +1,18 @@
 # A tag pushed releases its commit as that version, its notes the committed
 # release.md, which the release then removes from main: Wool.app built and
 # signed with the Developer ID, notarized and stapled, in a DMG signed,
-# notarized and stapled too. Run by hand (Actions → Release → Run
-# workflow), it builds, signs and notarizes the DMG as an artifact to
-# download, and releases nothing.
+# notarized and stapled too, signed for Sparkle and added to
+# docs/appcast.xml, which GitHub Pages serves. Run by hand (Actions →
+# Release → Run workflow), it builds, signs and notarizes the DMG as an
+# artifact to download, signs it for Sparkle, and releases nothing.
 #
-# zizmor, the notes' check, signing, notarizing, the DMG and publishing are
-# velocityzen/actions' steps, pinned to a commit. The secrets they take:
-# DEVELOPER_ID_P12 (the Developer ID Application certificate and its key,
-# a .p12 in base64), DEVELOPER_ID_P12_PASSWORD, NOTARY_KEY (an App Store
-# Connect API key's .p8), NOTARY_KEY_ID and NOTARY_ISSUER.
+# zizmor, the notes' check, signing, notarizing, the DMG, Sparkle and
+# publishing are velocityzen/actions' steps, pinned to a commit. The
+# secrets they take: DEVELOPER_ID_P12 (the Developer ID Application
+# certificate and its key, a .p12 in base64), DEVELOPER_ID_P12_PASSWORD,
+# NOTARY_KEY (an App Store Connect API key's .p8), NOTARY_KEY_ID and
+# NOTARY_ISSUER; and SPARKLE_PRIVATE_KEY, the private half of Info.plist's
+# SUPublicEDKey, which signs the update for Sparkle.
 name: Release
 
 on:
@@ -42,14 +45,14 @@ jobs:
 
       - name: The notes, release.md
         if: github.event_name == 'push'
-        uses: velocityzen/actions/release-notes@b20afd382ff553ba3b801cf7b391f6f3a62ba34c # v1.1.0
+        uses: velocityzen/actions/release-notes@a06f4001ffd9dd8850eb302e04a6c1d886bfd519 # v1.2.0
 
   # Nothing's built or signed from workflows with a finding.
   zizmor:
     name: zizmor
     permissions:
       contents: read
-    uses: velocityzen/actions/.github/workflows/zizmor.yml@b20afd382ff553ba3b801cf7b391f6f3a62ba34c # v1.1.0
+    uses: velocityzen/actions/.github/workflows/zizmor.yml@a06f4001ffd9dd8850eb302e04a6c1d886bfd519 # v1.2.0
 
   build:
     name: Build, sign and notarize
@@ -57,6 +60,12 @@ jobs:
     runs-on: macos-26
     permissions:
       contents: read
+    outputs:
+      signature: ${{ steps.sparkle.outputs.signature }}
+      length: ${{ steps.sparkle.outputs.length }}
+      version: ${{ steps.sparkle.outputs.version }}
+      short-version: ${{ steps.sparkle.outputs.short-version }}
+      minimum-system-version: ${{ steps.sparkle.outputs.minimum-system-version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -79,7 +88,7 @@ jobs:
       # Whether each secret is set, never its value: one missing is named
       # before anything's built.
       - name: The signing secrets
-        uses: velocityzen/actions/signing-secrets@b20afd382ff553ba3b801cf7b391f6f3a62ba34c # v1.1.0
+        uses: velocityzen/actions/signing-secrets@a06f4001ffd9dd8850eb302e04a6c1d886bfd519 # v1.2.0
         with:
           developer-id-p12: ${{ secrets.DEVELOPER_ID_P12 != '' }}
           developer-id-p12-password: ${{ secrets.DEVELOPER_ID_P12_PASSWORD != '' }}
@@ -91,7 +100,7 @@ jobs:
       # In a keychain of its own, which xcodebuild finds and the job deletes.
       - name: The certificate
         id: keychain
-        uses: velocityzen/actions/macos-keychain@b20afd382ff553ba3b801cf7b391f6f3a62ba34c # v1.1.0
+        uses: velocityzen/actions/macos-keychain@a06f4001ffd9dd8850eb302e04a6c1d886bfd519 # v1.2.0
         with:
           p12: ${{ secrets.DEVELOPER_ID_P12 }}
           password: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
@@ -123,7 +132,7 @@ jobs:
 
       # NOTARY_KEY is the .p8's text, or the .p8 in base64.
       - name: Notarize and staple the app
-        uses: velocityzen/actions/notarize@b20afd382ff553ba3b801cf7b391f6f3a62ba34c # v1.1.0
+        uses: velocityzen/actions/notarize@a06f4001ffd9dd8850eb302e04a6c1d886bfd519 # v1.2.0
         with:
           path: build/Wool.app
           key: ${{ secrets.NOTARY_KEY }}
@@ -132,14 +141,14 @@ jobs:
 
       - name: The DMG
         id: dmg
-        uses: velocityzen/actions/dmg@b20afd382ff553ba3b801cf7b391f6f3a62ba34c # v1.1.0
+        uses: velocityzen/actions/dmg@a06f4001ffd9dd8850eb302e04a6c1d886bfd519 # v1.2.0
         with:
           app: build/Wool.app
-          background: Assets/wool_bg@2x.png
+          background: Assets/background@2x.png
 
       # With the Developer ID alone: the hardened runtime is an app's.
       - name: Sign the DMG
-        uses: velocityzen/actions/codesign@b20afd382ff553ba3b801cf7b391f6f3a62ba34c # v1.1.0
+        uses: velocityzen/actions/codesign@a06f4001ffd9dd8850eb302e04a6c1d886bfd519 # v1.2.0
         with:
           paths: ${{ steps.dmg.outputs.path }}
           identity: ${{ steps.keychain.outputs.identity }}
@@ -147,7 +156,7 @@ jobs:
           options: ""
 
       - name: Notarize and staple the DMG
-        uses: velocityzen/actions/notarize@b20afd382ff553ba3b801cf7b391f6f3a62ba34c # v1.1.0
+        uses: velocityzen/actions/notarize@a06f4001ffd9dd8850eb302e04a6c1d886bfd519 # v1.2.0
         with:
           path: ${{ steps.dmg.outputs.path }}
           key: ${{ secrets.NOTARY_KEY }}
@@ -159,6 +168,16 @@ jobs:
         env:
           KEYCHAIN: ${{ steps.keychain.outputs.keychain }}
         run: if [ -n "$KEYCHAIN" ]; then security delete-keychain "$KEYCHAIN"; fi
+
+      # The DMG as it ships, checked with the app's SUPublicEDKey; the app's
+      # versions and minimum macOS go in its appcast item.
+      - name: Sign the update for Sparkle
+        id: sparkle
+        uses: velocityzen/actions/sparkle-sign@a06f4001ffd9dd8850eb302e04a6c1d886bfd519 # v1.2.0
+        with:
+          path: ${{ steps.dmg.outputs.path }}
+          private-key: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          app: build/Wool.app
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -172,7 +191,7 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
-      # To make the release and remove release.md.
+      # To make the release, remove release.md and commit the appcast.
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -185,8 +204,24 @@ jobs:
           path: ${{ runner.temp }}/dmg
 
       - name: The release
-        uses: velocityzen/actions/github-release@b20afd382ff553ba3b801cf7b391f6f3a62ba34c # v1.1.0
+        uses: velocityzen/actions/github-release@a06f4001ffd9dd8850eb302e04a6c1d886bfd519 # v1.2.0
         with:
           tag: ${{ github.ref_name }}
           files: ${{ runner.temp }}/dmg/Wool.dmg
           remove-notes: "true"
+
+      # Main as it is now, release.md removed.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: The appcast, on main
+        uses: velocityzen/actions/sparkle-appcast@a06f4001ffd9dd8850eb302e04a6c1d886bfd519 # v1.2.0
+        with:
+          url: https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/Wool.dmg
+          signature: ${{ needs.build.outputs.signature }}
+          length: ${{ needs.build.outputs.length }}
+          version: ${{ needs.build.outputs.version }}
+          short-version: ${{ needs.build.outputs.short-version }}
+          minimum-system-version: ${{ needs.build.outputs.minimum-system-version }}

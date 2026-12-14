@@ -1,4 +1,8 @@
+# The unit tests of the app, on pull requests to main, with the Xcode that the
+# release uses. As in Archives, the UI tests do not run here: they need a test
+# runner signed with a certificate, and they only launch the app.
 name: Test
+
 on:
   pull_request:
     branches:
@@ -8,33 +12,30 @@ permissions: {}
 
 jobs:
   Tests:
-    runs-on: macos-15
+    runs-on: macos-26
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
-      - name: Set up Xcode
-        run: sudo xcode-select -s /Applications/Xcode_16.3.0.app/Contents/Developer
-
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Clean project
-        run: xcodebuild clean
-
-      - name: Build Unit Tests
+      - name: Select Xcode
         run: |
-          xcodebuild build-for-testing -project Wool.xcodeproj -scheme WoolTests -enableCodeCoverage YES -derivedDataPath build
+          sudo xcode-select -s /Applications/Xcode_26.1.app/Contents/Developer
+          xcodebuild -version
 
-      - name: Run Unit Tests
+      # Signed ad hoc: the runner has no certificate, and nothing built here
+      # is shipped.
+      - name: Unit tests
         run: |
-          xcodebuild test-without-building -project Wool.xcodeproj -scheme WoolTests -enableCodeCoverage YES -derivedDataPath build
-
-      - name: Build UI Tests
-        run: |
-          xcodebuild build-for-testing -project Wool.xcodeproj -scheme WoolUITests -configuration Debug -derivedDataPath build
-
-      - name: Run UI Tests
-        run: |
-          xcodebuild test-without-building -project Wool.xcodeproj -scheme WoolUITests -configuration Debug -derivedDataPath build
+          xcodebuild test \
+            -project Wool.xcodeproj \
+            -scheme Wool \
+            -destination 'platform=macOS' \
+            -only-testing:WoolTests \
+            CODE_SIGN_IDENTITY=- \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM=
