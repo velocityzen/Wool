@@ -1,13 +1,7 @@
 import AppKit
 import ApplicationServices
 import SwiftUI
-
-let ansiKeyCodeS: CGKeyCode = 0x01
-
-// CGEventType has no case for system-defined events; raw value 14 = NX_SYSDEFINED.
-// Used by media keys (play/pause, next, prev, volume, brightness, etc.).
-let systemDefinedEventType: UInt32 = 14
-let systemDefinedSubtypeAuxKey: Int16 = 8
+import WoolKit
 
 @MainActor
 class WoolAppDelegate: NSObject, NSApplicationDelegate {
@@ -36,7 +30,7 @@ class WoolAppDelegate: NSObject, NSApplicationDelegate {
         hasApplicationDidFinishLaunching = true
 
         guard let wool else { return }
-        wool.hasPermission = isAccessibilityTrusted(prompt: true)
+        wool.lock.hasPermission = isAccessibilityTrusted(prompt: true)
 
         if let pendingDeepLink {
             handleDeepLink(pendingDeepLink)
@@ -49,77 +43,27 @@ class WoolAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func handleDeepLink(_ url: URL) {
-        switch url.host {
-        case "toggle-lock":
-            toggleScreenAndKeyboardLock(pathToBool(url.path))
-
-        case "toggle-keyboard-lock":
-            toggleKeyboardLock(pathToBool(url.path))
-
-        default:
-            return
-        }
+        guard let command = LockCommand(deepLink: url) else { return }
+        perform(command)
     }
 
-    func toggleScreenAndKeyboardLock(_ state: Bool? = nil) {
+    /// Does a command from the menu, a deep link or the unlock shortcut.
+    func perform(_ command: LockCommand) {
         guard let wool else { return }
 
-        if !wool.hasPermission {
-            return
-        }
-
-        let state = state ?? !wool.isScreenLockEnabled
-
-        if state {
-            toggleKeyboardLock(true)
-
-            // toggle keyboard can trigger permissions
-            if !wool.hasPermission {
-                return
-            }
-
-            showLockScreenWindow()
-        } else {
-            toggleKeyboardLock(false)
-            hideLockScreenWindow()
-        }
-
-        wool.isScreenLockEnabled = state
+        // A copy, so that nothing reads `wool.lock` while it changes.
+        var lock = wool.lock
+        lock.perform(command, with: self)
+        wool.lock = lock
     }
 
-    func toggleKeyboardLock(_ state: Bool? = nil) {
+    /// After macOS turns the tap off, it goes back on while the keyboard is locked.
+    func reenableEventTapIfLocked() {
         guard let wool else { return }
 
-        if !wool.hasPermission {
-            return
-        }
-
-        let state = state ?? !wool.isKeyboardLockEnabled
-
-        if state {
-            if !lockKeyboard() {
-                return
-            }
-        } else {
-            unlockKeyboard()
-        }
-
-        wool.isKeyboardLockEnabled = state
-    }
-
-    private func showLockScreenWindow() {
-        if let window {
-            window.makeKeyAndOrderFront(self)
-            window.toggleFullScreen(self)
-        } else {
-            createLockWindow()
-        }
-    }
-
-    private func hideLockScreenWindow() {
-        if let window {
-            window.close()
-        }
+        var lock = wool.lock
+        lock.tapTurnedOff(with: self)
+        wool.lock = lock
     }
 
     private func createLockWindow() {
@@ -146,24 +90,6 @@ class WoolAppDelegate: NSObject, NSApplicationDelegate {
         window.orderFront(nil)
 
         self.window = window
-    }
-
-    private func lockKeyboard() -> Bool {
-        guard let eventTap = eventTap ?? makeEventTap() else { return false }
-        CGEvent.tapEnable(tap: eventTap, enable: true)
-        return true
-    }
-
-    private func unlockKeyboard() {
-        if let eventTap {
-            CGEvent.tapEnable(tap: eventTap, enable: false)
-        }
-    }
-
-    /// After macOS turns the tap off, it goes back on while the keyboard is locked.
-    func reenableEventTapIfLocked() {
-        guard let eventTap, wool?.isKeyboardLockEnabled == true else { return }
-        CGEvent.tapEnable(tap: eventTap, enable: true)
     }
 
     /// Wool's event tap drops key presses, and only a process that the user
@@ -195,8 +121,12 @@ class WoolAppDelegate: NSObject, NSApplicationDelegate {
 
     /// True once Wool is trusted and has its event tap.
     private func takePermission() -> Bool {
-        guard AXIsProcessTrusted() else { return false }
-        return eventTap != nil || makeEventTap() != nil
+        guard AXIsProcessTrusted(), eventTap != nil || makeEventTap() != nil else {
+            return false
+        }
+
+        wool?.lock.hasPermission = true
+        return true
     }
 
     /// Makes the event tap, off, on the main run loop. Wool makes it once and
@@ -204,7 +134,7 @@ class WoolAppDelegate: NSObject, NSApplicationDelegate {
     private func makeEventTap() -> CFMachPort? {
         let eventMask =
             (1 << CGEventType.keyDown.rawValue)
-            | (1 << systemDefinedEventType)
+            | (1 << KeyEventPolicy.systemDefinedEventType)
 
         // The delegate lives as long as the app, so the tap does not retain it.
         guard
@@ -218,7 +148,6 @@ class WoolAppDelegate: NSObject, NSApplicationDelegate {
             )
         else {
             print("Failed to create event tap. Wool needs Accessibility permission.")
-            wool?.hasPermission = false
             return nil
         }
 
@@ -228,7 +157,6 @@ class WoolAppDelegate: NSObject, NSApplicationDelegate {
 
         self.eventTap = eventTap
         runLoopSource = source
-        wool?.hasPermission = true
 
         return eventTap
     }
@@ -254,16 +182,73 @@ class WoolAppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
+/// The event tap and the lock window, which `LockState` turns on and off.
+/// None of these reads or changes `wool.lock`.
+extension WoolAppDelegate: @MainActor LockDevices {
+    func lockKeyboard() -> Bool {
+        guard let eventTap = eventTap ?? makeEventTap() else { return false }
+        CGEvent.tapEnable(tap: eventTap, enable: true)
+        return true
+    }
+
+    func unlockKeyboard() {
+        if let eventTap {
+            CGEvent.tapEnable(tap: eventTap, enable: false)
+        }
+    }
+
+    func showLockWindow() {
+        if let window {
+            window.makeKeyAndOrderFront(self)
+            window.toggleFullScreen(self)
+        } else {
+            createLockWindow()
+        }
+    }
+
+    func hideLockWindow() {
+        if let window {
+            window.close()
+        }
+    }
+}
+
+/// Applies `KeyEventPolicy` to each event the tap gets. The tap's run loop
+/// source is on the main run loop, so this runs on the main thread.
 private func eventTapCallback(
     proxy: CGEventTapProxy,
     type: CGEventType,
     event: CGEvent,
     userInfo: UnsafeMutableRawPointer?
 ) -> Unmanaged<CGEvent>? {
-    // macOS turns the tap off when a callback is too slow, or after some user
-    // input, and sends one of these. The tap's run loop source is on the main
-    // run loop, so this runs on the main thread.
-    if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+    let decision = KeyEventPolicy.decide(
+        type: type.rawValue,
+        keyCode: event.getIntegerValueField(.keyboardEventKeycode),
+        flags: event.flags,
+        subtype: NSEvent(cgEvent: event)?.subtype.rawValue
+    )
+
+    switch decision {
+    case .pass:
+        return Unmanaged.passUnretained(event)
+
+    case .drop:
+        return nil
+
+    case .dropAndUnlock:
+        if let userInfo {
+            let delegate = Unmanaged<WoolAppDelegate>.fromOpaque(userInfo)
+                .takeUnretainedValue()
+
+            Task { @MainActor in
+                delegate.perform(.screenAndKeyboard(false))
+            }
+        }
+        return nil
+
+    case .passAndReenableTap:
+        // macOS turns the tap off when a callback is too slow, or after some
+        // user input.
         if let userInfo {
             let delegate = Unmanaged<WoolAppDelegate>.fromOpaque(userInfo)
                 .takeUnretainedValue()
@@ -273,50 +258,5 @@ private func eventTapCallback(
             }
         }
         return Unmanaged.passUnretained(event)
-    }
-
-    if type.rawValue == systemDefinedEventType {
-        if NSEvent(cgEvent: event)?.subtype.rawValue == systemDefinedSubtypeAuxKey {
-            return nil
-        }
-        return Unmanaged.passUnretained(event)
-    }
-
-    if type != .keyDown {
-        return Unmanaged.passUnretained(event)
-    }
-
-    let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
-    let isCommand = event.flags.contains(.maskCommand)
-    let isShift = event.flags.contains(.maskShift)
-
-    if keyCode == ansiKeyCodeS && isCommand && isShift {
-        if let userInfo {
-            let delegate = Unmanaged<WoolAppDelegate>.fromOpaque(userInfo)
-                .takeUnretainedValue()
-
-            Task { @MainActor in
-                delegate.toggleScreenAndKeyboardLock(false)
-            }
-        }
-    }
-
-    return nil
-}
-
-func pathToBool(_ path: String?) -> Bool? {
-    guard let path else {
-        return nil
-    }
-
-    switch path.replacingOccurrences(of: "/", with: "").lowercased() {
-    case "true", "yes", "on", "1":
-        return true
-
-    case "false", "no", "off", "0":
-        return false
-
-    default:
-        return nil
     }
 }

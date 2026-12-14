@@ -1,0 +1,7 @@
+# Hegel settings for the property tests in Tests/WoolKitTests.
+#
+# On a CI server, Hegel uses its own ci profile: it is derandomized, so every
+# pull request sees the same inputs. The nightly workflow selects the profile
+# below with HEGEL_DEFAULT_PROFILE, so each night tries new inputs.
+[profiles.nightly]
+derandomize = false

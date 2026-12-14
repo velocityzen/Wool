@@ -45,6 +45,14 @@ open wool://toggle-lock/on
 
 In place of `on` and `off`, you can use `true` and `false`, `yes` and `no`, or `1` and `0`. If Wool is not open, a deep link opens it first. A deep link does nothing until Wool has permission.
 
+A screen lock always locks the keyboard too, so that Command-Shift-S can unlock it. If the screen is locked, a link that unlocks the keyboard also unlocks the screen. A link with any other state, for example `wool://toggle-lock/of`, does nothing.
+
 ## Building
 
 To build Wool, you need Xcode 26 or later. Open `Wool.xcodeproj` in Xcode. Then build the `Wool` scheme.
+
+The lock logic is in the `WoolKit` package: the deep links, the rules of the event tap, and the lock state. Its tests include property tests with [hegel-swift](https://github.com/velocityzen/hegel-swift), which try many generated inputs and sequences of commands. To run them, you need Swift 6.3 or later:
+
+```bash
+swift test --package-path WoolKit
+```

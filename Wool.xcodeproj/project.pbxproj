@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0B8255699F900820D1699F45 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = BBA288E245AAC2EE27C735CB /* Sparkle */; };
+		9001D41753B66A63F37D25FF /* WoolKit in Frameworks */ = {isa = PBXBuildFile; productRef = AF707DE66A82FBF8B7A69EC4 /* WoolKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -70,6 +71,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				0B8255699F900820D1699F45 /* Sparkle in Frameworks */,
+				9001D41753B66A63F37D25FF /* WoolKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -131,6 +133,7 @@
 			name = Wool;
 			packageProductDependencies = (
 				BBA288E245AAC2EE27C735CB /* Sparkle */,
+				AF707DE66A82FBF8B7A69EC4 /* WoolKit */,
 			);
 			productName = Wool;
 			productReference = 663B9D2E2DB7DE0A00AC11DA /* Wool.app */;
@@ -216,6 +219,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				3FBA8D81BE3D55A1066E7C2D /* XCRemoteSwiftPackageReference "Sparkle" */,
+				8A0480F6F23932A16CE2F2CD /* XCLocalSwiftPackageReference "WoolKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 663B9D2F2DB7DE0A00AC11DA /* Products */;
@@ -583,6 +587,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		8A0480F6F23932A16CE2F2CD /* XCLocalSwiftPackageReference "WoolKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = WoolKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		3FBA8D81BE3D55A1066E7C2D /* XCRemoteSwiftPackageReference "Sparkle" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -599,6 +610,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 3FBA8D81BE3D55A1066E7C2D /* XCRemoteSwiftPackageReference "Sparkle" */;
 			productName = Sparkle;
+		};
+		AF707DE66A82FBF8B7A69EC4 /* WoolKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8A0480F6F23932A16CE2F2CD /* XCLocalSwiftPackageReference "WoolKit" */;
+			productName = WoolKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

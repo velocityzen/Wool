@@ -1,0 +1,8 @@
+# SwiftLint's default rules, with two changes.
+excluded:
+  # The packages that `swift test` fetches for WoolKit.
+  - WoolKit/.build
+identifier_name:
+  # hegel-swift's documentation names a property's test case `tc`.
+  excluded:
+    - tc

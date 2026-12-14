@@ -1,0 +1,51 @@
+# WoolKit's Hegel properties, deeper than a pull request can afford: every
+# night with new inputs, and ten times as many test cases. Run by hand, it
+# does the same.
+name: Nightly
+
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  # A scheduled run has no change to compare with, so zizmor audits every
+  # workflow first.
+  zizmor:
+    name: zizmor
+    permissions:
+      contents: read
+    uses: velocityzen/actions/.github/workflows/zizmor.yml@a06f4001ffd9dd8850eb302e04a6c1d886bfd519 # v1.2.0
+
+  properties:
+    name: Deep property tests
+    needs: zizmor
+    runs-on: macos-26
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      # WoolKit/hegel.toml: new inputs every night instead of the
+      # derandomized ones of the ci profile.
+      HEGEL_DEFAULT_PROFILE: nightly
+      # Each property runs ten times its usual number of test cases.
+      HEGEL_TEST_CASES_SCALE: "10"
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # hegel-swift needs Swift 6.3, which Xcode 26.4 and later have.
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
+          xcodebuild -version
+          swift --version
+
+      # A failure's report ends with a `.hegel(reproducing:)` trait that
+      # replays its minimal example locally.
+      - name: WoolKit properties
+        run: swift test --package-path WoolKit

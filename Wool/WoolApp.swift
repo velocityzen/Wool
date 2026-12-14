@@ -1,9 +1,8 @@
 import SwiftUI
+import WoolKit
 
 @Observable class Wool {
-    var isScreenLockEnabled: Bool = false
-    var isKeyboardLockEnabled: Bool = false
-    var hasPermission: Bool = false
+    var lock = LockState()
 }
 
 @main
@@ -20,27 +19,27 @@ struct WoolApp: App {
         MenuBarExtra {
             Button(action: toggleScreenAndKeyboardLock) {
                 Label(
-                    "\(getLockLabel(wool.isScreenLockEnabled)) Screen & Keyboard",
+                    "\(getLockLabel(wool.lock.isScreenLocked)) Screen & Keyboard",
                     systemImage: "lock"
                 )
                 .labelStyle(.titleAndIcon)
             }
             .keyboardShortcut("S")
-            .disabled(!wool.hasPermission)
+            .disabled(!wool.lock.hasPermission)
 
             Button(action: toggleKeyboardLock) {
                 Label(
-                    "\(getLockLabel(wool.isKeyboardLockEnabled)) Keyboard",
+                    "\(getLockLabel(wool.lock.isKeyboardLocked)) Keyboard",
                     systemImage: "keyboard"
                 )
                 .labelStyle(.titleAndIcon)
             }
             .keyboardShortcut("K")
-            .disabled(!wool.hasPermission)
+            .disabled(!wool.lock.hasPermission)
 
             Divider()
 
-            if !wool.hasPermission {
+            if !wool.lock.hasPermission {
                 Button(action: openAccessibilitySettings) {
                     Label(
                         "Open Security & Privacy > Accessibility > Keyboard",
@@ -68,7 +67,7 @@ struct WoolApp: App {
     }
 
     var menuBarIcon: Image {
-        if wool.isScreenLockEnabled || wool.isKeyboardLockEnabled {
+        if wool.lock.isScreenLocked || wool.lock.isKeyboardLocked {
             return Image(.menuBarIconFill)
         }
 
@@ -80,11 +79,11 @@ struct WoolApp: App {
     }
 
     func toggleScreenAndKeyboardLock() {
-        appDelegate.toggleScreenAndKeyboardLock()
+        appDelegate.perform(.screenAndKeyboard(nil))
     }
 
     func toggleKeyboardLock() {
-        appDelegate.toggleKeyboardLock()
+        appDelegate.perform(.keyboard(nil))
     }
 
     func openAccessibilitySettings() {
