@@ -51,7 +51,7 @@ A screen lock always locks the keyboard too, so that Command-Shift-S can unlock 
 
 To build Wool, you need Xcode 26 or later. Open `Wool.xcodeproj` in Xcode. Then build the `Wool` scheme.
 
-The lock logic is in the `WoolKit` package: the deep links, the rules of the event tap, and the lock state. Its tests include property tests with [hegel-swift](https://github.com/velocityzen/hegel-swift), which try many generated inputs and sequences of commands. To run them, you need Swift 6.3 or later:
+The lock logic is in the `WoolKit` package: the deep links, the rules of the event tap, and the lock state. The event tap is the macOS hook that drops key presses while the keyboard is locked. The tests of `WoolKit` include property tests, which run the code with many generated inputs and sequences of commands. The property tests use [hegel-swift](https://github.com/velocityzen/hegel-swift). To run all the tests, you need Swift 6.3 or later:
 
 ```bash
 swift test --package-path WoolKit
