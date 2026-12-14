@@ -36,39 +36,46 @@ extension LockCommand {
 
         let pathStart = rest.firstIndex(of: "/") ?? rest.endIndex
         guard let host = Self.decodedWord(rest[..<pathStart]),
-            let state = Self.state(path: rest[pathStart...])
+            let command = Self.parse(host: host, path: rest[pathStart...])
         else { return nil }
 
+        self = command
+    }
+
+    /// The command that a link's decoded host and its path give, or `nil` if
+    /// they give no command. The host selects the case, and the path gives
+    /// its state: no state, which toggles, or `on` or `off`. The path is still
+    /// percent-encoded, so an encoded slash is part of a state, not a
+    /// separator.
+    private static func parse(host: String, path: Substring) -> LockCommand? {
+        let command: (Bool?) -> LockCommand
         switch host {
             case "toggle-lock":
-                self = .screenAndKeyboard(state)
+                command = LockCommand.screenAndKeyboard
             case "toggle-keyboard-lock":
-                self = .keyboard(state)
+                command = LockCommand.keyboard
             default:
                 return nil
         }
-    }
 
-    /// The state that a link's path gives: `.some(nil)` for no state, which
-    /// toggles, and `nil` for a path that is no state. The path is still
-    /// percent-encoded, so an encoded slash is part of a state, not a
-    /// separator.
-    private static func state(path: Substring) -> Bool?? {
         if path.isEmpty || path == "/" {
-            return .some(nil)
+            return command(nil)
         }
 
         var spelling = path.dropFirst()
         if spelling.hasSuffix("/") {
             spelling = spelling.dropLast()
         }
-        guard !spelling.contains("/"), let word = decodedWord(spelling) else { return nil }
+
+        guard !spelling.contains("/"), let word = decodedWord(spelling) else {
+            return nil
+        }
 
         switch word {
             case "on", "true", "yes", "1":
-                return .some(true)
+                return command(true)
             case "off", "false", "no", "0":
-                return .some(false)
+                return command(false)
             default:
                 return nil
         }
