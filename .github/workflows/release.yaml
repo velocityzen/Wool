@@ -148,7 +148,7 @@ jobs:
         uses: velocityzen/actions/dmg@a06f4001ffd9dd8850eb302e04a6c1d886bfd519 # v1.2.0
         with:
           app: build/Wool.app
-          background: Assets/background@2x.png
+          background: Assets/wool_bg@2x.png
 
       # With the Developer ID alone: the hardened runtime is an app's.
       - name: Sign the DMG
