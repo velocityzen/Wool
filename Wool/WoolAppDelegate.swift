@@ -31,7 +31,14 @@ class WoolAppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         hasApplicationDidFinishLaunching = true
-        wool.lock.hasPermission = isAccessibilityTrusted(prompt: true)
+
+        // If Wool is not trusted, macOS asks the user to trust it, and Wool
+        // waits. So the lock items turn on when the user allows Wool in
+        // System Settings, with no click in Wool's menu.
+        isAccessibilityTrusted(prompt: true)
+        if !takePermission() {
+            waitForAccessibilityPermission()
+        }
 
         if let pendingDeepLink {
             handleDeepLink(pendingDeepLink)
@@ -92,6 +99,7 @@ class WoolAppDelegate: NSObject, NSApplicationDelegate {
     /// Wool's event tap drops key presses, and only a process that the user
     /// trusts in Privacy & Security > Accessibility can make such a tap.
     /// Input Monitoring is not enough: it allows only taps that listen.
+    @discardableResult
     private func isAccessibilityTrusted(prompt: Bool) -> Bool {
         // The value of kAXTrustedCheckOptionPrompt. Swift 6 imports that
         // constant as a mutable global var and refuses to read it.
