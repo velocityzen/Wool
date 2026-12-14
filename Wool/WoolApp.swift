@@ -89,7 +89,7 @@ struct WoolApp: App {
 
     func openAccessibilitySettings() {
         openSystemSettings(.privacyAccessibility)
-        appDelegate.trySetupEventTapUntilSuccess()
+        appDelegate.waitForAccessibilityPermission()
     }
 
     func quit() {

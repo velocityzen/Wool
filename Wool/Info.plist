@@ -9,11 +9,6 @@
 	<string>DLJ/vG0pzkkv+2lnBPupkFXw1igyIKd4zoC3oi0Jg30=</string>
 	<key>LSUIElement</key>
 	<true />
-	<key>LSBackgroundOnly</key>
-	<true />
-	<key>NSAppleEventsUsageDescription</key>
-	<string
-        >This app needs access to keyboard events to lock the keyboard while cleaning the screen</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
