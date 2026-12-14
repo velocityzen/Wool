@@ -9,5 +9,18 @@
         <link>https://github.com/velocityzen/Wool</link>
         <description>Wool's releases, newest first</description>
         <language>en</language>
+        <item>
+            <title>Version 1.1.0</title>
+            <pubDate>Mon, 14 Dec 2026 19:11:47 +0000</pubDate>
+            <sparkle:version>1.2.0</sparkle:version>
+            <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <enclosure
+                url="https://github.com/velocityzen/Wool/releases/download/1.2.0/Wool.dmg"
+                sparkle:edSignature="TlO24fMETit0Oc03qXRkWuOn4kioDU0oY7smICKdQ5sqMKgX3bPqq1Hp2rgMmYZ0WxnnTsvG2gCgELOMp5e3AQ=="
+                length="2812573"
+                type="application/octet-stream" />
+        </item>
+
     </channel>
 </rss>
