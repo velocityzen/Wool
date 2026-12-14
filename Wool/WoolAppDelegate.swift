@@ -13,7 +13,10 @@ class WoolAppDelegate: NSObject, NSApplicationDelegate {
     var hasApplicationDidFinishLaunching: Bool = false
     var pendingDeepLink: URL?
 
-    weak var wool: Wool?
+    /// The lock state that the menu shows. The delegate owns it, because
+    /// SwiftUI makes the delegate once, before the menu, and the delegate
+    /// needs it at launch.
+    let wool = Wool()
 
     func application(_ application: NSApplication, open urls: [URL]) {
         if !hasApplicationDidFinishLaunching {
@@ -28,8 +31,6 @@ class WoolAppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         hasApplicationDidFinishLaunching = true
-
-        guard let wool else { return }
         wool.lock.hasPermission = isAccessibilityTrusted(prompt: true)
 
         if let pendingDeepLink {
@@ -49,8 +50,6 @@ class WoolAppDelegate: NSObject, NSApplicationDelegate {
 
     /// Does a command from the menu, a deep link or the unlock shortcut.
     func perform(_ command: LockCommand) {
-        guard let wool else { return }
-
         // A copy, so that nothing reads `wool.lock` while it changes.
         var lock = wool.lock
         lock.perform(command, with: self)
@@ -59,8 +58,6 @@ class WoolAppDelegate: NSObject, NSApplicationDelegate {
 
     /// After macOS turns the tap off, it goes back on while the keyboard is locked.
     func reenableEventTapIfLocked() {
-        guard let wool else { return }
-
         var lock = wool.lock
         lock.tapTurnedOff(with: self)
         wool.lock = lock
@@ -125,7 +122,7 @@ class WoolAppDelegate: NSObject, NSApplicationDelegate {
             return false
         }
 
-        wool?.lock.hasPermission = true
+        wool.lock.hasPermission = true
         return true
     }
 

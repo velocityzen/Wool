@@ -8,12 +8,11 @@ import WoolKit
 @main
 struct WoolApp: App {
     @NSApplicationDelegateAdaptor(WoolAppDelegate.self) var appDelegate
-    @State private var wool: Wool = .init()
     @State private var updater = Updater()
 
-    init() {
-        appDelegate.wool = wool
-    }
+    /// The delegate's lock state. The menu reads it, so the menu changes when
+    /// the state changes.
+    private var wool: Wool { appDelegate.wool }
 
     var body: some Scene {
         MenuBarExtra {
