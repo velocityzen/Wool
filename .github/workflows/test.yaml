@@ -1,7 +1,7 @@
-# The tests, on pull requests to main: WoolKit's, the Hegel properties among
-# them, and the app's unit tests. As in Archives, the UI tests do not run here:
-# they need a test runner signed with a certificate, and they only launch the
-# app.
+# The checks on pull requests to main: the format of every Swift file, then
+# WoolKit's tests, the Hegel properties among them, and the app's unit tests.
+# As in Archives, the UI tests do not run here: they need a test runner signed
+# with a certificate, and they only launch the app.
 #
 # On a CI server, Hegel uses its ci profile: the same inputs every run, and no
 # failure database. New inputs come from the nightly workflow.
@@ -32,6 +32,12 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
           xcodebuild -version
           swift --version
+
+      # Every Swift file of the repository, by the rules in .swift-format. Any
+      # issue fails the job before the tests run. swift-format comes with the
+      # toolchain, so the Xcode above sets its version.
+      - name: swift-format
+        run: git ls-files -z '*.swift' | xargs -0 swift format lint --strict
 
       # A failure's report ends with a `.hegel(reproducing:)` trait that
       # replays its minimal example locally.

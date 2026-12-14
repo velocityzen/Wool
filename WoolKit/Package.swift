@@ -28,10 +28,10 @@ let package = Package(
             name: "WoolKitTests",
             dependencies: [
                 "WoolKit",
-                .product(name: "HegelTesting", package: "hegel-swift")
+                .product(name: "HegelTesting", package: "hegel-swift"),
             ],
             swiftSettings: swiftSettings
-        )
+        ),
     ],
     swiftLanguageModes: [.v6]
 )

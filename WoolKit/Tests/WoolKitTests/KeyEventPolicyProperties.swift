@@ -15,7 +15,7 @@ struct KeyEventPolicyProperties {
             let type = try tc.draw(
                 .element(of: [
                     CGEventType.tapDisabledByTimeout.rawValue,
-                    CGEventType.tapDisabledByUserInput.rawValue
+                    CGEventType.tapDisabledByUserInput.rawValue,
                 ]),
                 named: "type"
             )
@@ -52,12 +52,12 @@ struct KeyEventPolicyProperties {
                 subtype: subtype
             )
             switch decision {
-            case .drop:
-                try tc.event("drops")
-            case .dropAndUnlock:
-                try tc.event("unlocks")
-            case .pass, .passAndReenableTap:
-                Issue.record("a key press got through: \(decision)")
+                case .drop:
+                    try tc.event("drops")
+                case .dropAndUnlock:
+                    try tc.event("unlocks")
+                case .pass, .passAndReenableTap:
+                    Issue.record("a key press got through: \(decision)")
             }
         }
     }
@@ -102,7 +102,11 @@ struct KeyEventPolicyProperties {
             let more = try tc.draw(eventFlags, named: "more")
 
             let decision = KeyEventPolicy.decide(
-                type: CGEventType.keyDown.rawValue, keyCode: keyCode, flags: flags, subtype: nil)
+                type: CGEventType.keyDown.rawValue,
+                keyCode: keyCode,
+                flags: flags,
+                subtype: nil
+            )
             let withMore = KeyEventPolicy.decide(
                 type: CGEventType.keyDown.rawValue,
                 keyCode: keyCode,
@@ -134,15 +138,15 @@ struct KeyEventPolicyProperties {
                 subtype: subtype
             )
             switch subtype {
-            case 8:
-                try tc.event("media key")
-                #expect(decision == .drop)
-            case nil:
-                try tc.event("no subtype")
-                #expect(decision == .pass)
-            default:
-                try tc.event("other subtype")
-                #expect(decision == .pass)
+                case 8:
+                    try tc.event("media key")
+                    #expect(decision == .drop)
+                case nil:
+                    try tc.event("no subtype")
+                    #expect(decision == .pass)
+                default:
+                    try tc.event("other subtype")
+                    #expect(decision == .pass)
             }
         }
     }
@@ -156,8 +160,9 @@ struct KeyEventPolicyProperties {
                 ![
                     CGEventType.keyDown.rawValue, 14,
                     CGEventType.tapDisabledByTimeout.rawValue,
-                    CGEventType.tapDisabledByUserInput.rawValue
-                ].contains(type))
+                    CGEventType.tapDisabledByUserInput.rawValue,
+                ].contains(type)
+            )
             let keyCode = try tc.draw(keyCodes, named: "keyCode")
             let flags = try tc.draw(eventFlags, named: "flags")
             let subtype = try tc.draw(eventSubtypes, named: "subtype")

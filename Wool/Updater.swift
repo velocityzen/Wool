@@ -18,7 +18,8 @@ final class Updater {
 
     init() {
         observation = controller.updater.observe(
-            \.canCheckForUpdates, options: [.initial, .new]
+            \.canCheckForUpdates,
+            options: [.initial, .new]
         ) { [weak self] _, change in
             let canCheck = change.newValue ?? false
             Task { @MainActor in

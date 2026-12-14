@@ -44,19 +44,19 @@ public struct LockState: Equatable, Sendable {
     /// - A command that asks for what is already so calls no device.
     public mutating func perform(_ command: LockCommand, with devices: some LockDevices) {
         switch command {
-        case .screenAndKeyboard(let state):
-            if state ?? !isScreenLocked {
-                lockScreen(with: devices)
-            } else {
-                unlock(with: devices)
-            }
+            case .screenAndKeyboard(let state):
+                if state ?? !isScreenLocked {
+                    lockScreen(with: devices)
+                } else {
+                    unlock(with: devices)
+                }
 
-        case .keyboard(let state):
-            if state ?? !isKeyboardLocked {
-                lockKeyboard(with: devices)
-            } else {
-                unlock(with: devices)
-            }
+            case .keyboard(let state):
+                if state ?? !isKeyboardLocked {
+                    lockKeyboard(with: devices)
+                } else {
+                    unlock(with: devices)
+                }
         }
     }
 

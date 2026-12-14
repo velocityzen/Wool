@@ -47,23 +47,23 @@ public enum KeyEventPolicy {
         subtype: @autoclosure () -> Int16?
     ) -> KeyEventDecision {
         switch type {
-        case CGEventType.tapDisabledByTimeout.rawValue,
-            CGEventType.tapDisabledByUserInput.rawValue:
-            return .passAndReenableTap
+            case CGEventType.tapDisabledByTimeout.rawValue,
+                CGEventType.tapDisabledByUserInput.rawValue:
+                return .passAndReenableTap
 
-        case CGEventType.keyDown.rawValue:
-            guard keyCode() == keyCodeS else { return .drop }
-            let flags = flags()
-            if flags.contains(.maskCommand) && flags.contains(.maskShift) {
-                return .dropAndUnlock
-            }
-            return .drop
+            case CGEventType.keyDown.rawValue:
+                guard keyCode() == keyCodeS else { return .drop }
+                let flags = flags()
+                if flags.contains(.maskCommand) && flags.contains(.maskShift) {
+                    return .dropAndUnlock
+                }
+                return .drop
 
-        case systemDefinedEventType:
-            return subtype() == auxControlButtonsSubtype ? .drop : .pass
+            case systemDefinedEventType:
+                return subtype() == auxControlButtonsSubtype ? .drop : .pass
 
-        default:
-            return .pass
+            default:
+                return .pass
         }
     }
 }

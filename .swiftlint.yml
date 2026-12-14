@@ -1,4 +1,10 @@
-# SwiftLint's default rules, with two changes.
+# SwiftLint's default rules, with these changes. swift-format formats the
+# code by .swift-format, so the rules that disagree with it are off.
+disabled_rules:
+  # swift-format indents the case labels of a switch.
+  - switch_case_alignment
+  # swift-format puts a comma after the last element of a multiline list.
+  - trailing_comma
 excluded:
   # The packages that `swift test` fetches for WoolKit.
   - WoolKit/.build

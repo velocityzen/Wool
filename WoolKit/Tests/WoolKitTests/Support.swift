@@ -8,7 +8,7 @@ import WoolKit
 /// The two hosts of the README's deep links, and the command each one makes.
 let documentedHosts: [(host: String, command: @Sendable (Bool?) -> LockCommand)] = [
     ("toggle-lock", { .screenAndKeyboard($0) }),
-    ("toggle-keyboard-lock", { .keyboard($0) })
+    ("toggle-keyboard-lock", { .keyboard($0) }),
 ]
 
 /// The README's spellings of a state.
@@ -16,7 +16,7 @@ let documentedStates: [(spelling: String, state: Bool)] = [
     ("on", true), ("off", false),
     ("true", true), ("false", false),
     ("yes", true), ("no", false),
-    ("1", true), ("0", false)
+    ("1", true), ("0", false),
 ]
 
 extension Gen where Value == String {
@@ -44,7 +44,8 @@ extension Gen where Value == String {
     static var urlWord: Gen<String> {
         .string(
             of: .characters(
-                "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~"),
+                "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~"
+            ),
             count: 0...12
         )
     }
@@ -63,7 +64,7 @@ let eventTypes: Gen<UInt32> = .oneOf(
         CGEventType.tapDisabledByUserInput.rawValue,
         CGEventType.keyUp.rawValue,
         CGEventType.flagsChanged.rawValue,
-        CGEventType.null.rawValue
+        CGEventType.null.rawValue,
     ]),
     .integer(in: 0...40),
     .integer()
@@ -87,13 +88,13 @@ let keyCodes: Gen<Int64> = .oneOf(
 /// device can set.
 let eventFlags: Gen<CGEventFlags> = Hegel.zip(
     Gen<CGEventFlags>.element(of: [
-        [.maskCommand, .maskShift], [], [.maskCommand], [.maskShift]
+        [.maskCommand, .maskShift], [], [.maskCommand], [.maskShift],
     ]),
     Gen<[CGEventFlags]>.array(
         of: .element(of: [
             CGEventFlags.maskCommand, .maskShift, .maskAlternate, .maskControl,
             .maskAlphaShift, .maskSecondaryFn, .maskNumericPad, .maskHelp,
-            .maskNonCoalesced
+            .maskNonCoalesced,
         ]),
         count: 0...4
     ),
@@ -221,5 +222,5 @@ final class FakeDevices: LockDevices {
 /// Every command: the menu's two toggles, and the six deep links.
 let lockCommands: Gen<LockCommand> = .element(of: [
     .screenAndKeyboard(nil), .screenAndKeyboard(true), .screenAndKeyboard(false),
-    .keyboard(nil), .keyboard(true), .keyboard(false)
+    .keyboard(nil), .keyboard(true), .keyboard(false),
 ])

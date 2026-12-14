@@ -40,12 +40,12 @@ extension LockCommand {
         else { return nil }
 
         switch host {
-        case "toggle-lock":
-            self = .screenAndKeyboard(state)
-        case "toggle-keyboard-lock":
-            self = .keyboard(state)
-        default:
-            return nil
+            case "toggle-lock":
+                self = .screenAndKeyboard(state)
+            case "toggle-keyboard-lock":
+                self = .keyboard(state)
+            default:
+                return nil
         }
     }
 
@@ -65,12 +65,12 @@ extension LockCommand {
         guard !spelling.contains("/"), let word = decodedWord(spelling) else { return nil }
 
         switch word {
-        case "on", "true", "yes", "1":
-            return .some(true)
-        case "off", "false", "no", "0":
-            return .some(false)
-        default:
-            return nil
+            case "on", "true", "yes", "1":
+                return .some(true)
+            case "off", "false", "no", "0":
+                return .some(false)
+            default:
+                return nil
         }
     }
 

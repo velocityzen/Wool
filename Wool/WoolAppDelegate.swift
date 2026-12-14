@@ -229,34 +229,34 @@ private func eventTapCallback(
     )
 
     switch decision {
-    case .pass:
-        return Unmanaged.passUnretained(event)
+        case .pass:
+            return Unmanaged.passUnretained(event)
 
-    case .drop:
-        return nil
+        case .drop:
+            return nil
 
-    case .dropAndUnlock:
-        if let userInfo {
-            let delegate = Unmanaged<WoolAppDelegate>.fromOpaque(userInfo)
-                .takeUnretainedValue()
+        case .dropAndUnlock:
+            if let userInfo {
+                let delegate = Unmanaged<WoolAppDelegate>.fromOpaque(userInfo)
+                    .takeUnretainedValue()
 
-            Task { @MainActor in
-                delegate.perform(.screenAndKeyboard(false))
+                Task { @MainActor in
+                    delegate.perform(.screenAndKeyboard(false))
+                }
             }
-        }
-        return nil
+            return nil
 
-    case .passAndReenableTap:
-        // macOS turns the tap off when a callback is too slow, or after some
-        // user input.
-        if let userInfo {
-            let delegate = Unmanaged<WoolAppDelegate>.fromOpaque(userInfo)
-                .takeUnretainedValue()
+        case .passAndReenableTap:
+            // macOS turns the tap off when a callback is too slow, or after some
+            // user input.
+            if let userInfo {
+                let delegate = Unmanaged<WoolAppDelegate>.fromOpaque(userInfo)
+                    .takeUnretainedValue()
 
-            MainActor.assumeIsolated {
-                delegate.reenableEventTapIfLocked()
+                MainActor.assumeIsolated {
+                    delegate.reenableEventTapIfLocked()
+                }
             }
-        }
-        return Unmanaged.passUnretained(event)
+            return Unmanaged.passUnretained(event)
     }
 }

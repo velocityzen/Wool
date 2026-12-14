@@ -15,8 +15,8 @@ struct Lock {
 /// Whether a command locks or unlocks, from the state before it.
 private func locks(_ command: LockCommand, from state: LockState) -> Bool {
     switch command {
-    case .screenAndKeyboard(let lock): lock ?? !state.isScreenLocked
-    case .keyboard(let lock): lock ?? !state.isKeyboardLocked
+        case .screenAndKeyboard(let lock): lock ?? !state.isScreenLocked
+        case .keyboard(let lock): lock ?? !state.isKeyboardLocked
     }
 }
 
@@ -60,14 +60,14 @@ let lockMachine = StateMachine<Lock>()
         }
 
         switch command {
-        case .screenAndKeyboard:
-            try tc.event("locked the screen")
-            #expect(lock.state.isScreenLocked)
-            #expect(lock.state.isKeyboardLocked)
-        case .keyboard:
-            try tc.event("locked the keyboard")
-            #expect(lock.state.isKeyboardLocked)
-            #expect(lock.state.isScreenLocked == before.isScreenLocked)
+            case .screenAndKeyboard:
+                try tc.event("locked the screen")
+                #expect(lock.state.isScreenLocked)
+                #expect(lock.state.isKeyboardLocked)
+            case .keyboard:
+                try tc.event("locked the keyboard")
+                #expect(lock.state.isKeyboardLocked)
+                #expect(lock.state.isScreenLocked == before.isScreenLocked)
         }
         #expect(lock.state.hasPermission)
     }
@@ -222,11 +222,11 @@ struct LockStateProperties {
                 "locked the screen", "locked the keyboard", "unlocked",
                 "unlocked the keyboard under a screen lock", "unlocked with the shortcut",
                 "lock without permission", "the tap did not go on", "tap back on",
-                "repeated a screen lock"
+                "repeated a screen lock",
             ],
             reachingAfter: [
                 "unlocked without permission": 500,
-                "tap stayed off": 500
+                "tap stayed off": 500,
             ]
         ) { tc in
             let trusted = try tc.draw(.bool(), named: "trustedAtLaunch")
@@ -234,7 +234,9 @@ struct LockStateProperties {
             // At launch, Wool has the permission if it is trusted, and makes
             // the tap only at the first lock.
             _ = try lockMachine.run(
-                tc, from: Lock(state: LockState(hasPermission: trusted), devices: devices))
+                tc,
+                from: Lock(state: LockState(hasPermission: trusted), devices: devices)
+            )
         }
     }
 }

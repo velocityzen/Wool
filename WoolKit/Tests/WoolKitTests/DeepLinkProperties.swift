@@ -13,7 +13,9 @@ struct DeepLinkProperties {
             let target = try tc.draw(.element(of: [0, 1]), named: "target")
             let (host, command) = documentedHosts[target]
             let stateIndex = try tc.draw(
-                .optional(.int(in: 0..<documentedStates.count)), named: "stateIndex")
+                .optional(.int(in: 0..<documentedStates.count)),
+                named: "stateIndex"
+            )
             let state = stateIndex.map { documentedStates[$0] }
 
             let scheme = try tc.draw(.anyCase("wool"), named: "scheme")
@@ -68,7 +70,7 @@ struct DeepLinkProperties {
                 .oneOf(
                     .element(of: [
                         "", "toggle", "togglelock", "toggle-lock-", "toggle-screen-lock",
-                        "lock", "toggle-keyboard", "toggle-lock."
+                        "lock", "toggle-keyboard", "toggle-lock.",
                     ]),
                     .urlWord
                 ),
@@ -95,7 +97,7 @@ struct DeepLinkProperties {
                 .oneOf(
                     .element(of: [
                         "offf", "of", "onn", "o", "2", "-1", "01", "00", "y", "n", "tru",
-                        "enable", "lock", "unlock", "on.", "~on"
+                        "enable", "lock", "unlock", "on.", "~on",
                     ]),
                     .urlWord
                 ),
@@ -156,19 +158,25 @@ struct DeepLinkProperties {
             ("invalid UTF-8", { "wool://\($0)\($1)%FF" }),
             ("invalid UTF-8 alone", { host, _ in "wool://\(host)/%FF" }),
             ("overlong slash", { host, _ in "wool://\(host)/%C0%AF" }),
-            ("Kelvin sign", { host, path in
-                "wool://\(host.replacingOccurrences(of: "k", with: "%E2%84%AA"))\(path)" }),
+            (
+                "Kelvin sign",
+                { host, path in
+                    "wool://\(host.replacingOccurrences(of: "k", with: "%E2%84%AA"))\(path)"
+                }
+            ),
             ("dotted capital I", { host, _ in "wool://\(host)/%C4%B0" }),
             ("fullwidth digit", { host, _ in "wool://\(host)/%EF%BC%91" }),
             ("space", { "wool://\($0)\($1)%20" }),
             ("no slashes", { "wool:\($0)\($1)" }),
             ("one slash", { "wool:/\($0)\($1)" }),
-            ("three slashes", { "wool:///\($0)\($1)" })
+            ("three slashes", { "wool:///\($0)\($1)" }),
         ]
         try property { tc in
             let (host, _) = documentedHosts[try tc.draw(.element(of: [0, 1]), named: "target")]
             let path = try tc.draw(
-                .element(of: ["", "/on", "/off", "/1", "/0", "/yes"]), named: "path")
+                .element(of: ["", "/on", "/off", "/1", "/0", "/yes"]),
+                named: "path"
+            )
             let index = try tc.draw(.int(in: 0..<changes.count), named: "change")
             let change = changes[index]
             tc.note("change: \(change.name)")
@@ -192,7 +200,7 @@ struct DeepLinkProperties {
                 .oneOf(
                     .element(of: [
                         "wool://toggle-lock", "wool://toggle-keyboard-lock/on",
-                        "WOOL://Toggle-Lock/Off/"
+                        "WOOL://Toggle-Lock/Off/",
                     ]),
                     .url,
                     .string(),
@@ -214,16 +222,16 @@ struct DeepLinkProperties {
             try tc.event("a command")
             #expect(url.scheme?.lowercased() == "wool")
             switch command {
-            case .screenAndKeyboard(let state):
-                #expect(url.host(percentEncoded: false)?.lowercased() == "toggle-lock")
-                if state == nil {
-                    #expect(["", "/"].contains(url.path(percentEncoded: true)))
-                }
-            case .keyboard(let state):
-                #expect(url.host(percentEncoded: false)?.lowercased() == "toggle-keyboard-lock")
-                if state == nil {
-                    #expect(["", "/"].contains(url.path(percentEncoded: true)))
-                }
+                case .screenAndKeyboard(let state):
+                    #expect(url.host(percentEncoded: false)?.lowercased() == "toggle-lock")
+                    if state == nil {
+                        #expect(["", "/"].contains(url.path(percentEncoded: true)))
+                    }
+                case .keyboard(let state):
+                    #expect(url.host(percentEncoded: false)?.lowercased() == "toggle-keyboard-lock")
+                    if state == nil {
+                        #expect(["", "/"].contains(url.path(percentEncoded: true)))
+                    }
             }
             #expect(url.query(percentEncoded: true) == nil)
             #expect(url.fragment(percentEncoded: true) == nil)
@@ -239,7 +247,7 @@ struct DeepLinkTable {
         ("wool://toggle-lock/off", .screenAndKeyboard(false)),
         ("wool://toggle-keyboard-lock", .keyboard(nil)),
         ("wool://toggle-keyboard-lock/on", .keyboard(true)),
-        ("wool://toggle-keyboard-lock/off", .keyboard(false))
+        ("wool://toggle-keyboard-lock/off", .keyboard(false)),
     ])
     func documentedLink(link: String, command: LockCommand) throws {
         let url = try #require(URL(string: link))
