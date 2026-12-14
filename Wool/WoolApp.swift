@@ -1,3 +1,4 @@
+import SparkleUI
 import SwiftUI
 import WoolKit
 
@@ -8,7 +9,9 @@ import WoolKit
 @main
 struct WoolApp: App {
     @NSApplicationDelegateAdaptor(WoolAppDelegate.self) var appDelegate
-    @State private var updater = Updater()
+    /// Sparkle's updater. A new version makes the menu bar icon shine, and
+    /// its item at the top of the menu opens the release notes.
+    @State private var updates = Updates(presentation: .menuBar)
 
     /// The delegate's lock state. The menu reads it, so the menu changes when
     /// the state changes.
@@ -16,6 +19,12 @@ struct WoolApp: App {
 
     var body: some Scene {
         MenuBarExtra {
+            if updates.state != .idle {
+                UpdateStatusMenuItem(updates: updates)
+
+                Divider()
+            }
+
             Button(action: toggleScreenAndKeyboardLock) {
                 Label(
                     "\(getLockLabel(wool.lock.isScreenLocked)) Screen & Keyboard",
@@ -50,8 +59,7 @@ struct WoolApp: App {
                 Divider()
             }
 
-            Button("Check for Updates…", action: updater.checkForUpdates)
-                .disabled(!updater.canCheckForUpdates)
+            CheckForUpdatesButton(updates: updates)
 
             Divider()
 
@@ -65,12 +73,11 @@ struct WoolApp: App {
         }
     }
 
+    /// The icon is filled while the screen or the keyboard is locked. It
+    /// shines while an update waits.
     var menuBarIcon: Image {
-        if wool.lock.isScreenLocked || wool.lock.isKeyboardLocked {
-            return Image(.menuBarIconFill)
-        }
-
-        return Image(.menuBarIcon)
+        let isLocked = wool.lock.isScreenLocked || wool.lock.isKeyboardLocked
+        return updates.menuBarIcon(NSImage(resource: isLocked ? .menuBarIconFill : .menuBarIcon))
     }
 
     func getLockLabel(_ isLocked: Bool) -> String {

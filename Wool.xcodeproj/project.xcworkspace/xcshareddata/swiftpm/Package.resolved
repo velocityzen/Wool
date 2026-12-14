@@ -1,5 +1,5 @@
 {
-  "originHash" : "e721da7f9826abdffcb6185e886155efa2514bd6234475f1afa893e29eb258d6",
+  "originHash" : "e559d265222c61e61406d24bed0f7a7e87e10eaf67d3a5d8d218377059cc67c1",
   "pins" : [
     {
       "identity" : "sparkle",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "ab7d71291238df6e0492143b120c9b696a35f603",
         "version" : "2.10.1"
+      }
+    },
+    {
+      "identity" : "sparkleui",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/velocityzen/SparkleUI",
+      "state" : {
+        "revision" : "233dfa751578dc35d0184fdfe9229d16666649f1",
+        "version" : "0.1.2"
       }
     }
   ],

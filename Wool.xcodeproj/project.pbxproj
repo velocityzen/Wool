@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0B8255699F900820D1699F45 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = BBA288E245AAC2EE27C735CB /* Sparkle */; };
 		9001D41753B66A63F37D25FF /* WoolKit in Frameworks */ = {isa = PBXBuildFile; productRef = AF707DE66A82FBF8B7A69EC4 /* WoolKit */; };
+		C88BF381E01C477AB30F8139 /* SparkleUI in Frameworks */ = {isa = PBXBuildFile; productRef = EFDDDF3050E844CDA71131C5 /* SparkleUI */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -72,6 +73,7 @@
 			files = (
 				0B8255699F900820D1699F45 /* Sparkle in Frameworks */,
 				9001D41753B66A63F37D25FF /* WoolKit in Frameworks */,
+				C88BF381E01C477AB30F8139 /* SparkleUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -134,6 +136,7 @@
 			packageProductDependencies = (
 				BBA288E245AAC2EE27C735CB /* Sparkle */,
 				AF707DE66A82FBF8B7A69EC4 /* WoolKit */,
+				EFDDDF3050E844CDA71131C5 /* SparkleUI */,
 			);
 			productName = Wool;
 			productReference = 663B9D2E2DB7DE0A00AC11DA /* Wool.app */;
@@ -220,6 +223,7 @@
 			packageReferences = (
 				3FBA8D81BE3D55A1066E7C2D /* XCRemoteSwiftPackageReference "Sparkle" */,
 				8A0480F6F23932A16CE2F2CD /* XCLocalSwiftPackageReference "WoolKit" */,
+				A3CDD1B2414445BFADA966F0 /* XCRemoteSwiftPackageReference "SparkleUI" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 663B9D2F2DB7DE0A00AC11DA /* Products */;
@@ -595,6 +599,14 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		A3CDD1B2414445BFADA966F0 /* XCRemoteSwiftPackageReference "SparkleUI" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/velocityzen/SparkleUI";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 0.1.1;
+			};
+		};
 		3FBA8D81BE3D55A1066E7C2D /* XCRemoteSwiftPackageReference "Sparkle" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/sparkle-project/Sparkle";
@@ -615,6 +627,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 8A0480F6F23932A16CE2F2CD /* XCLocalSwiftPackageReference "WoolKit" */;
 			productName = WoolKit;
+		};
+		EFDDDF3050E844CDA71131C5 /* SparkleUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A3CDD1B2414445BFADA966F0 /* XCRemoteSwiftPackageReference "SparkleUI" */;
+			productName = SparkleUI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
