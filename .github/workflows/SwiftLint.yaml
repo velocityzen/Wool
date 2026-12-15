@@ -1,6 +1,15 @@
+# SwiftLint on pull requests and on pushes to main that change a Swift file,
+# the SwiftLint configuration or this workflow.
 name: SwiftLint
 on:
   pull_request:
+    paths:
+      - ".github/workflows/SwiftLint.yaml"
+      - ".swiftlint.yml"
+      - "**/*.swift"
+  push:
+    branches:
+      - main
     paths:
       - ".github/workflows/SwiftLint.yaml"
       - ".swiftlint.yml"

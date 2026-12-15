@@ -1,7 +1,12 @@
-# The checks on pull requests to main: the format of every Swift file, then
-# WoolKit's tests, the Hegel properties among them, and the app's unit tests.
-# As in Archives, the UI tests do not run here: they need a test runner signed
-# with a certificate, and they only launch the app.
+# The checks on pull requests to main and on pushes to main: the format of
+# every Swift file, then WoolKit's tests, the Hegel properties among them, and
+# the app's unit tests. As in Archives, the UI tests do not run here: they need
+# a test runner signed with a certificate, and they only launch the app.
+#
+# A push that changes only docs/ (the appcast and the GitHub Pages site) or
+# Markdown files starts no checks. The commits that the release workflow pushes
+# to main start none either, because GitHub starts no workflow for a push made
+# with the workflow's own token.
 #
 # On a CI server, Hegel uses its ci profile: the same inputs every run, and no
 # failure database. New inputs come from the nightly workflow.
@@ -11,6 +16,12 @@ on:
   pull_request:
     branches:
       - main
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
 
 permissions: {}
 
