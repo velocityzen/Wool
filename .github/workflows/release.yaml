@@ -30,6 +30,8 @@ env:
   XCODE_SCHEME: Wool
   BUILD_DIR: build
   EXPORT_OPTIONS_PLIST: Wool/ExportOptions.plist
+  # The team of the Developer ID, as in the project and ExportOptions.plist.
+  TEAM_ID: AEYF632Y3N
 
 jobs:
   # A tag's notes; run by hand, there are none.
@@ -104,6 +106,11 @@ jobs:
       # project's Apple Development: Wool's entitlements need no
       # provisioning profile.
       #
+      # These settings apply to every target, the packages' targets too.
+      # A package's resource bundle, such as SparkleUI's, has no team of its
+      # own. Manual signing needs a team for each target that it signs, so
+      # the team comes from here.
+      #
       # A tag is the app's version, both the one that users see and the
       # build number, which Sparkle compares. They are build settings,
       # because the target makes its Info.plist from MARKETING_VERSION and
@@ -122,6 +129,7 @@ jobs:
             -configuration Release \
             -destination 'generic/platform=macOS' \
             -archivePath "$BUILD_DIR/Wool.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
             CODE_SIGN_STYLE=Manual \
             CODE_SIGN_IDENTITY="Developer ID Application" \
             OTHER_CODE_SIGN_FLAGS="--timestamp" \
