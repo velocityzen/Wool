@@ -10,6 +10,31 @@
         <description>Wool's releases, newest first</description>
         <language>en</language>
         <item>
+            <title>Version 1.4.0</title>
+            <pubDate>Tue, 15 Dec 2026 02:17:54 +0000</pubDate>
+            <sparkle:version>1.4.0</sparkle:version>
+            <sparkle:shortVersionString>1.4.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[
+# What is new in Wool since 1.3.0
+
+## 🐛 Fixes
+
+- If you have more than one screen, Lock Screen & Keyboard covers the screen where you choose it in Wool's menu. Your other screens stay visible. Before, a lock that you chose on an external display often covered the built-in display instead
+- Each lock covers the screen where you choose it. Before, every lock after the first one covered the screen of the first lock
+
+## Changes to know about
+
+- A deep link that locks the screen, such as `wool://toggle-lock/on`, covers the screen with the pointer
+]]></description>
+            <enclosure
+                url="https://github.com/velocityzen/Wool/releases/download/1.4.0/Wool.dmg"
+                sparkle:edSignature="fMghFLK2lQ9q8lxuB1qXDSbmeWB/XMh18fu9KLqrDMitEfkGKADaVUe/Zg5obgcFlKjTOpPsJSRMBAXe8JDYBQ=="
+                length="3995098"
+                type="application/octet-stream" />
+        </item>
+
+        <item>
             <title>Version 1.3.0</title>
             <pubDate>Tue, 15 Dec 2026 01:31:30 +0000</pubDate>
             <sparkle:version>1.3.0</sparkle:version>
