@@ -604,7 +604,7 @@
 			repositoryURL = "https://github.com/velocityzen/SparkleUI";
 			requirement = {
 				kind = upToNextMinorVersion;
-				minimumVersion = 0.1.1;
+				minimumVersion = 0.2.0;
 			};
 		};
 		3FBA8D81BE3D55A1066E7C2D /* XCRemoteSwiftPackageReference "Sparkle" */ = {
