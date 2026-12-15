@@ -151,8 +151,8 @@ final class FakeDevices: LockDevices {
     private(set) var isWindowShown = false
     /// How many times `LockState` called the devices.
     private(set) var calls = 0
-    /// How many times `LockState` showed the window. The real window toggles
-    /// full screen each time it is shown again.
+    /// How many times `LockState` showed the window. The real delegate makes
+    /// a new window each time, on the screen with the pointer.
     private(set) var windowShows = 0
 
     init(isTrusted: Bool) {

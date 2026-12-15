@@ -18,7 +18,7 @@ Wool must have permission to block the keyboard. Until it has permission, the lo
 
 Wool locks in two ways, and you choose one in its menu.
 
-Lock Screen & Keyboard covers the main screen with a dark window, the menu bar included, and blocks the keyboard. The window shows the name of the screen and how to unlock. While the menu is open, Command-S chooses this item.
+Lock Screen & Keyboard covers one screen with a dark window, the menu bar included, and blocks the keyboard. It covers the screen where you choose the item in Wool's menu, and your other screens stay visible. The window shows the name of the screen and how to unlock. While the menu is open, Command-S chooses this item.
 
 Lock Keyboard blocks only the keyboard, and the screen stays visible. While the menu is open, Command-K chooses this item.
 
@@ -45,7 +45,7 @@ open wool://toggle-lock/on
 
 In place of `on` and `off`, you can use `true` and `false`, `yes` and `no`, or `1` and `0`. If Wool is not open, a deep link opens it first. A deep link does nothing until Wool has permission.
 
-A screen lock always locks the keyboard too, so that Command-Shift-S can unlock it. If the screen is locked, a link that unlocks the keyboard also unlocks the screen. A link with any other state, for example `wool://toggle-lock/of`, does nothing.
+A link that locks the screen covers the screen with the pointer. A screen lock always locks the keyboard too, so that Command-Shift-S can unlock it. If the screen is locked, a link that unlocks the keyboard also unlocks the screen. A link with any other state, for example `wool://toggle-lock/of`, does nothing.
 
 ## Building
 

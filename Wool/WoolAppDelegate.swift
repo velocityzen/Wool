@@ -70,16 +70,27 @@ class WoolAppDelegate: NSObject, NSApplicationDelegate {
         wool.lock = lock
     }
 
+    /// Makes the lock window on the screen with the pointer, which
+    /// `ScreenChoice` picks: for a lock from the menu, the screen where the
+    /// user clicked.
     private func createLockWindow() {
-        guard let screen = NSScreen.main else { return }
-        let screenFrame = screen.frame
+        let screens = NSScreen.screens
+        guard
+            let index = ScreenChoice.index(
+                for: NSEvent.mouseLocation,
+                in: screens.map(\.frame)
+            )
+        else { return }
+        let screen = screens[index]
 
+        // The frame is in global screen coordinates, so the window takes no
+        // `screen:`. With one, AppKit reads the frame from that screen's
+        // corner, and the window of a screen away from (0, 0) is on no screen.
         let window = NSWindow(
-            contentRect: screenFrame,
+            contentRect: screen.frame,
             styleMask: [.borderless],
             backing: .buffered,
-            defer: false,
-            screen: NSScreen.main
+            defer: false
         )
 
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
@@ -202,19 +213,16 @@ extension WoolAppDelegate: @MainActor LockDevices {
         }
     }
 
+    /// Each lock makes a new window, on the screen with the pointer at that
+    /// moment. A window from an earlier lock stays on the screen of that lock.
     func showLockWindow() {
-        if let window {
-            window.makeKeyAndOrderFront(self)
-            window.toggleFullScreen(self)
-        } else {
-            createLockWindow()
-        }
+        window?.close()
+        createLockWindow()
     }
 
     func hideLockWindow() {
-        if let window {
-            window.close()
-        }
+        window?.close()
+        window = nil
     }
 }
 

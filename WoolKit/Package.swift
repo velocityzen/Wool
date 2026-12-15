@@ -3,7 +3,8 @@
 import PackageDescription
 
 /// Wool's lock logic, with no AppKit in it: the deep links, the key event
-/// policy of the event tap, and the lock state. The app applies its decisions.
+/// policy of the event tap, the lock state, and the choice of the screen that
+/// a lock covers. The app applies its decisions.
 ///
 /// The tools version is 6.2 so that the release's Xcode 26.1 can build the
 /// app with it. Only `swift test` needs Swift 6.3, for hegel-swift. Xcode does
