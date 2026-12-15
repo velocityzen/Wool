@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/velocityzen/SparkleUI",
       "state" : {
-        "revision" : "9601ed4491aafc3058603aff277b23bda6cecb6d",
-        "version" : "0.2.0"
+        "revision" : "bc2b4b6d8f21cccec8a396fa276d5f25a851190e",
+        "version" : "0.2.2"
       }
     }
   ],
