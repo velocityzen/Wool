@@ -6,9 +6,31 @@
 
 Wool is a macOS menu bar app that locks your screen and keyboard while you clean them. While the keyboard is locked, a key press does nothing, so you can wipe the keys without typing.
 
-## Download
+## Install
 
-Download the [latest DMG from the GitHub releases page](https://github.com/velocityzen/Wool/releases/latest/download/Wool.dmg). Wool runs on macOS 26 or later. It looks for updates on its own. To look for an update now, choose Check for Updates… in its menu.
+Wool runs on macOS 26 or later. You can install it with Homebrew or from the GitHub releases page.
+
+To install Wool with [Homebrew](https://brew.sh), run this command in Terminal:
+
+```bash
+brew install --cask velocityzen/tap/wool
+```
+
+To install Wool from the releases page:
+
+1. Download `Wool.dmg` from the [latest release](https://github.com/velocityzen/Wool/releases/latest).
+2. Open `Wool.dmg`, and drag Wool to the Applications folder.
+3. Open Wool from the Applications folder. Its icon shows in the menu bar.
+
+## Updates
+
+Wool looks for updates on its own. To look for an update now, choose Check for Updates… in its menu.
+
+Because Wool updates itself, `brew upgrade` does not update it. To update Wool with Homebrew anyway, run:
+
+```bash
+brew upgrade --cask --greedy wool
+```
 
 ## Permission
 
